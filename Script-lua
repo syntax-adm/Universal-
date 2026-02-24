@@ -1,0 +1,220 @@
+--[[ 
+    DARKMATTER HUB ☄️ | PROFESSIONAL EDITION
+    PROJECT: SYNTAX 👨‍💻
+    AUTHOR: by Arthur
+    STATUS: KEYLESS & PREMIUM
+    DISCORD: https://discord.gg/psujfDH35v
+--]]
+
+local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+
+-- // CONFIGURAÇÃO DO TEMA ROXO NEON
+WindUI:AddTheme({
+    Name = "DarkMatter",
+    Accent = Color3.fromHex("#A020F0"), -- Roxo Neon
+    Background = Color3.fromHex("#0A0A0A"),
+    BackgroundTransparency = 0.2,
+    Outline = Color3.fromHex("#A020F0"),
+    Text = Color3.fromHex("#FFFFFF"),
+    Placeholder = Color3.fromHex("#888888"),
+    Button = Color3.fromHex("#151515"),
+    Icon = Color3.fromHex("#A020F0"),
+    WindowBackground = Color3.fromHex("#050505"),
+})
+
+-- // JANELA PRINCIPAL (LARGA, CURTA E ARRASTÁVEL)
+local Window = WindUI:CreateWindow({
+    Title = "DarkMatter Hub ☄️",
+    Icon = "milestone", -- Ícone de Meteoro
+    Author = "by Arthur",
+    Size = UDim2.fromOffset(620, 315), 
+    Transparent = true,
+    Theme = "DarkMatter",
+    BackgroundImage = "rbxassetid://108200632554746", -- Imagem de fundo DarkMatter
+    BackgroundImageTransparency = 0.5,
+})
+
+-- // ESTADO GLOBAL
+local _G = {
+    Fly = false,
+    FlySpeed = 50,
+    GodMode = true,
+    InfJump = false,
+    Noclip = false,
+    Invis = false
+}
+
+-- // NOTIFICAÇÃO
+WindUI:Notify({
+    Title = "DarkMatter Hub ☄️",
+    Content = "Executado com sucesso por Arthur!",
+    Duration = 4,
+    Image = "check"
+})
+
+-- // TABS
+local MainTab = Window:Tab({ Title = "Principal", Icon = "zap" })
+local PlayerTab = Window:Tab({ Title = "Players", Icon = "users" })
+local ExtraTab = Window:Tab({ Title = "Config", Icon = "settings" })
+
+-------------------------------------------------------------------
+-- COMANDOS PRINCIPAIS (ROXO NEON)
+-------------------------------------------------------------------
+
+MainTab:Section({ Title = "☄️ Módulos de Combate & Movimento" })
+
+MainTab:Toggle({
+    Title = "God Mode (Vida Infinita) ♾️",
+    Default = true,
+    Callback = function(v) _G.GodMode = v end
+})
+
+MainTab:Toggle({
+    Title = "Fly 360° Direcional ✈️",
+    Default = false,
+    Callback = function(v) _G.Fly = v end
+})
+
+MainTab:Toggle({
+    Title = "Noclip (Atravessar Tudo) 👻",
+    Default = false,
+    Callback = function(v) _G.Noclip = v end
+})
+
+MainTab:Input({
+    Title = "Velocidade Customizada",
+    Placeholder = "Escreva o valor...",
+    Callback = function(text)
+        local val = tonumber(text)
+        if val then 
+            _G.FlySpeed = val
+            LocalPlayer.Character.Humanoid.WalkSpeed = val 
+        end
+    end
+})
+
+MainTab:Button({
+    Title = "Aplicar Velocidade ⚡",
+    Color = Color3.fromHex("#A020F0"), -- Roxo Neon
+    Callback = function() 
+        WindUI:Notify({Title = "DarkMatter", Content = "Atributos Aplicados!", Duration = 2})
+    end
+})
+
+MainTab:Toggle({
+    Title = "Modo Invisível 🌑",
+    Default = false,
+    Callback = function(v)
+        _G.Invis = v
+        local marker = LocalPlayer.Character:FindFirstChild("DMMarker") or Instance.new("Highlight", LocalPlayer.Character)
+        marker.Name = "DMMarker"
+        marker.Enabled = v
+        marker.FillColor = Color3.fromHex("#A020F0")
+        
+        for _, obj in pairs(LocalPlayer.Character:GetDescendants()) do
+            if obj:IsA("BasePart") or obj:IsA("Decal") then
+                obj.Transparency = v and 0.75 or 0
+            end
+        end
+    end
+})
+
+-------------------------------------------------------------------
+-- LISTA DE JOGADORES (TP & ESP)
+-------------------------------------------------------------------
+
+PlayerTab:Section({ Title = "🎯 Alvos do Servidor" })
+
+PlayerTab:Button({
+    Title = "🚫 Parar Espectar (Reset Cam)",
+    Callback = function() workspace.CurrentCamera.CameraSubject = LocalPlayer.Character.Humanoid end
+})
+
+-- Função para atualizar a lista de players
+local function LoadPlayers()
+    for _, p in pairs(Players:GetPlayers()) do
+        if p ~= LocalPlayer then
+            PlayerTab:Button({
+                Title = "👤 " .. p.DisplayName,
+                Callback = function()
+                    Window:Dialog({
+                        Title = "Ações: " .. p.Name,
+                        Content = "DarkMatter System - Selecione o destino:",
+                        Buttons = {
+                            { Title = "Teleport", Callback = function() 
+                                if p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                                    LocalPlayer.Character.HumanoidRootPart.CFrame = p.Character.HumanoidRootPart.CFrame 
+                                end
+                            end },
+                            { Title = "Spectate", Callback = function() 
+                                if p.Character and p.Character:FindFirstChild("Humanoid") then
+                                    workspace.CurrentCamera.CameraSubject = p.Character.Humanoid 
+                                end
+                            end }
+                        }
+                    })
+                end
+            })
+        end
+    end
+end
+LoadPlayers()
+
+-------------------------------------------------------------------
+-- EXTRAS & DISCORD (LINK ATUALIZADO)
+-------------------------------------------------------------------
+
+ExtraTab:Button({
+    Title = "💬 Copiar Discord",
+    Color = Color3.fromHex("#A020F0"),
+    Callback = function() 
+        setclipboard("https://discord.gg/psujfDH35v") 
+        WindUI:Notify({Title = "Link Copiado", Content = "Link do Discord copiado!", Duration = 3})
+    end
+})
+
+ExtraTab:Button({
+    Title = "🔄 Reiniciar DarkMatter",
+    Callback = function() Window:Destroy() end
+})
+
+ExtraTab:Section({ Title = "DarkMatter Hub ☄️ by Arthur" })
+
+-------------------------------------------------------------------
+-- LÓGICA DE EXECUÇÃO (RUNSERVICE)
+-------------------------------------------------------------------
+
+RunService.Stepped:Connect(function()
+    -- GOD MODE CONSTANTE
+    if _G.GodMode and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+        LocalPlayer.Character.Humanoid.Health = LocalPlayer.Character.Humanoid.MaxHealth
+    end
+    
+    -- NOCLIP
+    if _G.Noclip then
+        for _, part in pairs(LocalPlayer.Character:GetDescendants()) do
+            if part:IsA("BasePart") then part.CanCollide = false end
+        end
+    end
+    
+    -- FLY 360° PELO ANALÓGICO E CÂMERA
+    if _G.Fly and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        local HRP = LocalPlayer.Character.HumanoidRootPart
+        local Cam = workspace.CurrentCamera
+        local moveDir = LocalPlayer.Character.Humanoid.MoveDirection
+        
+        HRP.Velocity = moveDir * _G.FlySpeed + (UserInputService:IsKeyDown(Enum.KeyCode.Space) and Vector3.new(0,_G.FlySpeed,0) or Vector3.new(0,0,0))
+        HRP.CFrame = CFrame.new(HRP.Position, HRP.Position + Cam.CFrame.LookVector)
+    end
+end)
+
+
+
+
+
+
+
